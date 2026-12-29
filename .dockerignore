@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+dist
+.env
+test
+compose.yaml
+*.md
+infra

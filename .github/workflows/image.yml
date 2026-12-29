@@ -1,0 +1,19 @@
+name: Image
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  image:
+    uses: RootIn-Security/rootin-aws-golden-path/.github/workflows/app-image.yml@f9b18200d9e01905e255cfb8dec6d11a421737a1 # v0.2.0
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      app: referral-desk
+      aws-region: ${{ vars.AWS_REGION }}
+    secrets:
+      aws-account-id: ${{ secrets.AWS_ACCOUNT_ID }}

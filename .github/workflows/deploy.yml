@@ -1,0 +1,29 @@
+name: Deploy dev
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Destroy deletes the database and its data
+        type: choice
+        options: [deploy, destroy]
+        default: deploy
+      digest:
+        description: Image to deploy, as sha256:... Empty means the newest.
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  deploy:
+    uses: RootIn-Security/rootin-aws-golden-path/.github/workflows/app-deploy.yml@f9b18200d9e01905e255cfb8dec6d11a421737a1 # v0.2.0
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      app: referral-desk
+      aws-region: ${{ vars.AWS_REGION }}
+      action: ${{ inputs.action }}
+      digest: ${{ inputs.digest }}
+    secrets:
+      aws-account-id: ${{ secrets.AWS_ACCOUNT_ID }}

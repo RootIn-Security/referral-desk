@@ -1,0 +1,17 @@
+name: Check
+on: pull_request
+
+permissions: {}
+
+jobs:
+  check:
+    uses: RootIn-Security/rootin-aws-golden-path/.github/workflows/app-check.yml@f9b18200d9e01905e255cfb8dec6d11a421737a1 # v0.2.0
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    with:
+      app: referral-desk
+      aws-region: ${{ vars.AWS_REGION }}
+    secrets:
+      aws-account-id: ${{ secrets.AWS_ACCOUNT_ID }}

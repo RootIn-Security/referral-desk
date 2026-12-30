@@ -1,0 +1,5 @@
+# The digest that "docker push" prints.
+image = "<account-id>.dkr.ecr.us-east-2.amazonaws.com/referral-desk@sha256:<digest>"
+
+# From: terraform -chdir=bootstrap output permissions_boundary_arn
+permissions_boundary_arn = "arn:aws:iam::<account-id>:policy/golden-path-app-boundary"

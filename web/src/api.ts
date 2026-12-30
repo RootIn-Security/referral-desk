@@ -34,7 +34,12 @@ export async function api<T = void>(method: string, path: string, body?: object)
     throw new Error("Can't reach Referral Desk. Check your connection and try again.");
   }
   if (response.status === 204) return undefined as T;
-  const result = await response.json().catch(() => ({ error: "Something went wrong. Try again in a few minutes." }));
+  const result = await response.json().catch(() => ({
+    // The app always answers in JSON. A 403 that isn't comes from the firewall in front of it, and trying again won't help.
+    error: response.status === 403
+      ? "A security filter blocked this. If you typed or pasted text, remove any code or file paths, such as <script> or ../, and try again."
+      : "Something went wrong. Try again in a few minutes.",
+  }));
   if (response.ok) return result as T;
   if (response.status === 401 && path !== "/session" && path !== "/session/mfa") onSignedOut.current();
   throw new Error(result.error);

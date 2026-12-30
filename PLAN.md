@@ -4,7 +4,7 @@ A referral management app for medical clinics, built to test the [RootIn AWS Gol
 
 **Made-up data only.** The AWS account can't accept the HIPAA agreement (BAA) that real patient data requires.
 
-Based on golden path `v0.2.0`, as of 2026-12-29. The platform gaps below come from reading the code. Numbers 1, 2 and 11 have been reproduced, without deploying: 1 and 2 by checking a real `regulated` plan against the policy, 11 on a local PostgreSQL.
+Based on golden path `v0.2.0`, as of 2026-12-29. The platform gaps below come from reading the code. Numbers 1, 2 and 11 have been reproduced without deploying: 1 and 2 by checking a real `regulated` plan against the policy, 11 on a local PostgreSQL. Numbers 12 and 13 were found while deploying to `dev`.
 
 ## The app
 
@@ -85,6 +85,8 @@ GuardDuty's malware scan would be the usual choice, but this type of AWS account
 | 3 | Resources are named `<name>-<profile>` | `staging` and `production`, both on `standard`, collide in one account | Add an `environment` input. Until then, use a different `name` for each |
 | 4 | `controls.sh` runs Python code from the sample app, and `load.js` requests its `/page` | The proof scripts don't work on a client's app | Accept a path and a check command |
 | 11 | When PostgreSQL rejects a row, it writes that row to its log, and the log is kept for six years in `regulated`. Row-level security prevents it, so Referral Desk isn't affected. Confirmed locally on PostgreSQL 17 | Other apps can put patient data in CloudWatch, which `hipaa.md` says doesn't happen for ordinary queries | Set `log_error_verbosity = terse` in `regulated` |
+| 12 | The pull request check needs an image to plan with, but images are only built from `main` | A new app's first pull request always fails "Plan dev", even when everything is set up correctly | Plan with a placeholder when no image exists, and say so in the comment |
+| 13 | The firewall blocks ordinary text that looks like an attack, and single rules can't be adjusted. Notes containing `../../` (`GenericLFI_BODY`) or `<script>` (`CrossSiteScripting_BODY`) got a 403 on `dev` | People can't save legitimate text, and trying again never works | An input that lists rules to count instead of block |
 
 ### Missing features
 
@@ -97,7 +99,7 @@ GuardDuty's malware scan would be the usual choice, but this type of AWS account
 | 9 | The deploy pipeline has no approval step | Anyone who can run it can deploy production | Document an approval job that runs first |
 | 10 | Scaling follows CPU only | A growing job queue adds no capacity | Scale workers on queue length |
 
-Fix 1 to 4 and 11 whatever happens with this app. Items 5 to 8 are the main product decisions.
+Fix 1 to 4 and 11 to 13 whatever happens with this app. Items 5 to 8 are the main product decisions.
 
 ## Tests
 
@@ -123,9 +125,9 @@ The connection test matters most on the smallest database: it allows roughly 100
 ## Steps
 
 1. **Core app, on your computer. Done 2026-12-29.** Clinics, users, MFA, referrals, audit log, isolation tests, and made-up data for 20 clinics and 5,000 referrals.
-2. **Deploy to `dev` with golden path `v0.2.0`, unchanged.** WAF on. Write down every place where the guide falls short.
+2. **Deploy to `dev` with golden path `v0.2.0`, unchanged. Done 2026-12-29.** WAF on. Write down every place where the guide falls short.
 3. **Files, jobs and email.** Without platform support, jobs run inside the web tasks. Run the job tests here to show what that costs.
-4. **Golden path `v0.3.0`.** One pull request per gap, 1 to 8 and 11, each with tests. Then move jobs to a real worker and use the new release.
+4. **Golden path `v0.3.0`.** One pull request per gap, 1 to 8 and 11 to 13, each with tests. Then move jobs to a real worker and use the new release.
 5. **`staging` on `standard`.** Add the domain and approval step, then run every test except the last.
 6. **`regulated` rehearsal.** Run `controls.sh`, then remove the environment.
 7. **Publish.** Results, a case study, and an updated "use it with your own app" guide.
